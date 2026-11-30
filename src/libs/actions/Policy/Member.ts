@@ -58,7 +58,7 @@ import type {JoinWorkspaceResolution} from '@src/types/onyx/OriginalMessage';
 import type {ApprovalRule} from '@src/types/onyx/Policy';
 import type {NotificationPreference, Participant} from '@src/types/onyx/Report';
 import type {OnyxData} from '@src/types/onyx/Request';
-import {isEmptyObject} from '@src/types/utils/EmptyObject';
+import {isEmptyObject, isEmptyValueObject} from '@src/types/utils/EmptyObject';
 
 import type {NullishDeep, OnyxCollection, OnyxCollectionInputValue, OnyxEntry, OnyxUpdate} from 'react-native-onyx';
 import type {ValueOf} from 'type-fest';
@@ -461,6 +461,15 @@ function removeMembers(policy: OnyxEntry<Policy>, selectedMemberEmails: string[]
             pendingAction: CONST.RED_BRICK_ROAD_PENDING_ACTION.DELETE,
             errors: ErrorUtils.getMicroSecondOnyxErrorWithTranslationKey('workspace.people.error.genericRemove'),
         };
+    }
+
+    // Inviting a secondary login leaves an empty entry that has no row to select, so remove it with the member
+    for (const [login, employee] of Object.entries(employeeList)) {
+        if (!isEmptyValueObject(employee) || selectedMemberEmailsWithDuplicates.includes(login)) {
+            continue;
+        }
+        optimisticMembersState[login] = null;
+        failureMembersState[login] = {pendingAction: null};
     }
 
     const approvalRules: ApprovalRule[] = policy?.rules?.approvalRules ?? [];

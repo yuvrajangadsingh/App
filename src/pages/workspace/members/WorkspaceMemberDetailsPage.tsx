@@ -95,6 +95,7 @@ import ROUTES, {DYNAMIC_ROUTES} from '@src/ROUTES';
 import type SCREENS from '@src/SCREENS';
 import {authTokenTypeSelector} from '@src/selectors/Session';
 import type {CompanyCardFeed, CompanyCardFeedWithDomainID, Card as MemberCard, PersonalDetails, Report} from '@src/types/onyx';
+import {isEmptyValueObject} from '@src/types/utils/EmptyObject';
 
 import type {OnyxCollection} from 'react-native-onyx';
 import type {ValueOf} from 'type-fest';
@@ -361,7 +362,7 @@ function WorkspaceMemberDetailsPage({policy, route}: WorkspaceMemberDetailsPageP
     // Function to remove a member and close the modal
     const removeMemberAndCloseModal = () => {
         removeMembers(policy, [memberLogin], {[memberLogin]: accountID});
-        const previousEmployeesCount = Object.keys(policy?.employeeList ?? {}).length;
+        const previousEmployeesCount = Object.values(policy?.employeeList ?? {}).filter((employee) => !isEmptyValueObject(employee)).length;
         const remainingEmployeeCount = previousEmployeesCount - 1;
         if (remainingEmployeeCount === 1 && policy?.preventSelfApproval) {
             // We can't let the "Prevent Self Approvals" enabled if there's only one workspace user
