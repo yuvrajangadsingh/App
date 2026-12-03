@@ -3748,7 +3748,7 @@ function getBadgeFromIOUReport({
     if (canBePaidElsewhere) {
         return isPayOptional(iouReport) ? undefined : CONST.REPORT.ACTION_BADGE.PAY;
     }
-    if (canApproveIOU(iouReport, policy, reportMetadata, currentUserAccountID, reportTransactions)) {
+    if (canApproveIOU(iouReport, policy, reportMetadata, currentUserAccountID, reportTransactions) && isAllowedToApproveExpenseReport(iouReport, currentUserAccountID, policy)) {
         return CONST.REPORT.ACTION_BADGE.APPROVE;
     }
     const isWaitingSubmitFromCurrentUser = canSubmitAndIsAwaitingForCurrentUser(
