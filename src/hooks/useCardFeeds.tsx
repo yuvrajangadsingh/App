@@ -1,6 +1,5 @@
 import {getCombinedCardFeedsFromAllFeeds, getWorkspaceCardFeedsStatus} from '@libs/CardFeedUtils';
 
-import CONST from '@src/CONST';
 import ONYXKEYS from '@src/ONYXKEYS';
 import type {CardFeeds, CardFeedsStatusByDomainID, CombinedCardFeed, CombinedCardFeeds, CompanyCardFeedWithDomainID} from '@src/types/onyx';
 
@@ -32,26 +31,6 @@ const useCardFeeds = (policyID: string | undefined): [CombinedCardFeeds | undefi
     const feedKeysWithCards = useFeedKeysWithAssignedCards();
     const defaultFeed = allFeeds?.[`${ONYXKEYS.COLLECTION.SHARED_NVP_PRIVATE_DOMAIN_MEMBER}${workspaceAccountID}`];
 
-    // When workspaceAccountID is 0, find the domain ID by looking for a feed linked to this policy.
-    // This handles domain-based card accounts where no workspace account exists yet.
-    let effectiveWorkspaceAccountID = workspaceAccountID;
-    if (workspaceAccountID === CONST.DEFAULT_NUMBER_ID && policyID && allFeeds) {
-        const linkedDomainEntry = Object.entries(allFeeds).find(([onyxKey, feeds]) => {
-            const domainID = Number(onyxKey.split('_').at(-1));
-            if (!domainID) {
-                return false;
-            }
-            const companyCards = feeds?.settings?.companyCards;
-            if (!companyCards) {
-                return false;
-            }
-            return Object.values(companyCards).some((feedSettings) => feedSettings?.preferredPolicy === policyID || (feedSettings?.linkedPolicyIDs ?? []).includes(policyID));
-        });
-        if (linkedDomainEntry) {
-            effectiveWorkspaceAccountID = Number(linkedDomainEntry[0].split('_').at(-1));
-        }
-    }
-
     let workspaceFeeds: CombinedCardFeeds | undefined;
     if (policyID && allFeeds) {
         // `policyID` is stable for this hook invocation, so uppercase it once instead of per feed evaluation.
@@ -64,7 +43,7 @@ const useCardFeeds = (policyID: string | undefined): [CombinedCardFeeds | undefi
                 // so a case-mismatched linked feed isn't dropped from both lists and lost.
                 return validLinkedPolicyIDs.some((linkedPolicyID) => linkedPolicyID.toUpperCase() === upperPolicyID);
             }
-            return combinedCardFeed.preferredPolicy ? combinedCardFeed.preferredPolicy === policyID : combinedCardFeed.domainID === effectiveWorkspaceAccountID;
+            return combinedCardFeed.preferredPolicy ? combinedCardFeed.preferredPolicy === policyID : combinedCardFeed.domainID === workspaceAccountID;
         };
         workspaceFeeds = getCombinedCardFeedsFromAllFeeds(allFeeds, shouldIncludeFeedPredicate, feedKeysWithCards);
     }
