@@ -130,7 +130,7 @@ function TestToolMenu({serverPageRoute}: TestToolMenuProps) {
                         </TestToolRow>
                     )}
 
-                    {/* Instantly invalidates a user's local authToken. Useful for testing flows related to reauthentication. */}
+                    {/* Invalidates a user's local authToken and sends a request with it, so reauthentication starts right away. Useful for testing flows related to reauthentication. */}
                     <TestToolRow title={translate('initialSettingsPage.troubleshoot.authenticationStatus')}>
                         <Button
                             sentryLabel={CONST.SENTRY_LABEL.TEST_TOOL_MENU.INVALIDATE_AUTH_TOKEN}
